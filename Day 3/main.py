@@ -103,9 +103,9 @@ def find_rotated_squares(map: str) -> int:
 
 def program(test=False, debug=False, problem_1=True):
     if test:
-        file = "Day 3/test.txt"
+        file = "test.txt"
     else:
-        file = "Day 3/input.txt"
+        file = "input.txt"
     
     with open(file) as active_file:
         file_contents = active_file.read()

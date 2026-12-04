@@ -73,9 +73,9 @@ def program(test = False, debug = False, problem_1 = True):
         print(f"Testing parse_path\n\tParse 'roygbv': {parse_path("roygbv")}")
     
     if test:
-        file = "Day 2/test.txt"
+        file = "test.txt"
     else:
-        file = "Day 2/input.txt"
+        file = "input.txt"
     
     with open(file) as active_file:
         file_contents = active_file.read()

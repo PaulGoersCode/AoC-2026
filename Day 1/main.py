@@ -1,8 +1,8 @@
 def problem(test = False, debug = False, problem_1=True):
     if test:
-        file = "Day 1/test.txt"
+        file = "test.txt"
     else:
-        file = "Day 1/input.txt"
+        file = "input.txt"
     
     with open(file) as active_file:
         file_contents = active_file.read()
