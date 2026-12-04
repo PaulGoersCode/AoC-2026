@@ -2,11 +2,12 @@ barcode_colors = ['r', 'o', 'y', 'g', 'b', 'v']
 
 def compare_substrings(substring: str, string: str, substring_length: int) -> str:
     for i in range(len(string)):
-            for (a, b) in zip(substring, string[i*substring_length:i+substring_length*substring_length]))
-                if a == b or b == '?':
-                    return substring
-                else:
-                    return ''
+        for (a, b) in zip(substring, string[i*substring_length:i+substring_length*substring_length]):
+            if a == b or b == '?':
+                continue
+            else:
+                return ''
+    return substring
 
 def gen_and_compare_substrings(substring: str, string: str, substring_length: int) -> list[str]:
     output = []
@@ -23,6 +24,7 @@ def gen_and_compare_substrings(substring: str, string: str, substring_length: in
     return output
 
 def find_shortest_substring(barcode: str) -> str:
+    substrings = []
     for sub_length in range(1, len(barcode)):
         substring = barcode[:sub_length]
         barcode_mut = barcode
@@ -30,9 +32,11 @@ def find_shortest_substring(barcode: str) -> str:
         if len(barcode)%sub_length != 0:
             while len(barcode_mut)%sub_length != 0:
                 barcode_mut += "?"
-        substrings = gen_and_compare_substrings(substring, barcode_mut, sub_length)
+        results = gen_and_compare_substrings(substring, barcode_mut, sub_length)
+        if results != []:
+            substrings.append(results)
 
-    sorted_substrings = sorted(substrings, key=lambda item: len(item))
+    sorted_substrings = sorted(substrings, key=lambda item: len(item), reverse=True)
     return sorted_substrings[0]
         
 
@@ -53,9 +57,9 @@ def program(test = False, debug = False, problem_1 = True):
         print("hiho"[:2],"hi" == "hiho"[:2])
     
     barcodes = file_contents.split()
-    print(find_shortest_substring(barcodes[0]))
-    #for barcode in barcodes:
-    #    print(find_shortest_substring(barcode))
+    #print(find_shortest_substring(barcodes[1]))
+    for barcode in barcodes:
+        print(find_shortest_substring(barcode))
 
 if __name__ == "__main__":
     program(test=True, debug=True)
