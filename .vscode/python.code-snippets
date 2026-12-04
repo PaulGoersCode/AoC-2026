@@ -34,7 +34,7 @@
         "\tif test:",
         "\t\tfile = \"test.txt\"",
         "\telse:",
-        "\t\tfile = \"input\"\n",
+        "\t\tfile = \"input.txt\"\n",
         "\twith open(file) as active_file:",
         "\t\tfile_contents = active_file.read()",
         "\tactive_file.close()",
