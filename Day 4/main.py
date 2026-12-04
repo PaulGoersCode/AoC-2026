@@ -1,3 +1,26 @@
+barcode_colors = ['r', 'o', 'y', 'g', 'b', 'v']
+
+def compare_substrings(substring: str, string: str, substring_length: int) -> str:
+    for i in range(len(string)):
+            if all(a == b or b == '?' for (a, b) in zip(substring, string[i*substring_length:i+substring_length*substring_length])):
+                return substring
+            else:
+                return ''
+
+def gen_and_compare_substrings(substring: str, string: str, substring_length: int) -> list[str]:
+    output = []
+    for i in len(substring):
+        if substring[i] == '?':
+            for color in barcode_colors:
+                substring_mut = substring[i] = color
+                result = compare_substrings(substring_mut, string, substring_length)
+                if result != '':
+                    output.append(result)
+        else:
+            result = compare_substrings(substring, string, substring_length)
+            if result != '':
+                output.append(result)
+
 def find_shortest_substring(barcode: str) -> str:
     for sub_length in range(1, len(barcode)):
         substring = barcode[:sub_length]
@@ -6,9 +29,8 @@ def find_shortest_substring(barcode: str) -> str:
         if len(barcode)%sub_length != 0:
             while len(barcode_mut)%sub_length != 0:
                 barcode_mut += "?"
-        for i in range(len(barcode_mut)):
-            if all(a == b or b == '?' for (a, b) in zip(substring, barcode_mut[i*sub_length:i+sub_length*sub_length])):
-                return substring
+            gen_and_compare_substrings(substring, barcode_mut, sub_length)
+        
 
     return barcode
 
