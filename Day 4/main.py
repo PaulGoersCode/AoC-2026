@@ -3,7 +3,7 @@ barcode_colors = ['r', 'o', 'y', 'g', 'b', 'v']
 def compare_substrings(substring: str, string: str, substring_length: int) -> str:
     for i in range(int(len(string)/len(substring))):
         for (a, b) in zip(substring, string[i*substring_length:(i*substring_length)+substring_length]):
-            if a == b or b == '?':
+            if a == b or b == '?' or a == '?':
                 continue
             else:
                 return ''
@@ -11,22 +11,22 @@ def compare_substrings(substring: str, string: str, substring_length: int) -> st
 
 def gen_and_compare_substrings(substring: str, string: str, substring_length: int) -> list[str]:
     output = []
-    for i in range(len(substring)):
-        if substring[i] == '?':
+    if substring.find('?') != -1:
+        for i in range(substring.count('?')):
             for color in barcode_colors:
                 substring_mut = substring.replace('?', color, 1)
                 result = compare_substrings(substring_mut, string, substring_length)
                 if result != '':
                     substring = substring_mut
                     break
-    result = compare_substrings(substring, string, substring_length)
+    else:
+        result = compare_substrings(substring, string, substring_length)
     if result != '':
         output.append(result)
     return output
 
 def find_shortest_substring(barcode: str) -> str:
-    substrings = []
-    for sub_length in range(1, len(barcode)):
+    for sub_length in range(1, len(barcode)+1):
         substring = barcode[:sub_length]
         barcode_mut = barcode
         
@@ -35,14 +35,8 @@ def find_shortest_substring(barcode: str) -> str:
                 barcode_mut += "?"
         results = gen_and_compare_substrings(substring, barcode_mut, sub_length)
         if results != []:
-            substrings.append(results)
-
-    sorted_substrings = sorted(substrings, key=lambda item: len(item))
-    print(sorted_substrings)
-    return sorted_substrings[0]
-        
-
-    return barcode
+            return results[0]
+    return ''
 
 def program(test = False, debug = False, problem_1 = True):
     if test:
@@ -59,9 +53,25 @@ def program(test = False, debug = False, problem_1 = True):
         print("hiho"[:2],"hi" == "hiho"[:2])
     
     barcodes = file_contents.split()
-    print(find_shortest_substring(barcodes[2]))
-    #for barcode in barcodes:
-    #    print(find_shortest_substring(barcode))
+    if not problem_1:
+        long_code = ''.join(barcodes)
+    instructions = []
+    cost = 0
+    #print(find_shortest_substring(barcodes[2]))
+    if problem_1:
+        for barcode in barcodes:
+            substring = find_shortest_substring(barcode)
+            if debug:
+                print(substring)
+            if substring != '':
+                instructions.append(substring)
+        for instruction in instructions:
+            cost += len(instruction)
+    else:
+        instruction = find_shortest_substring(long_code)
+        cost = len(instruction)
+    print(cost)
 
 if __name__ == "__main__":
-    program(test=True, debug=True)
+    #program(test=False, debug=False)
+    program(problem_1=False)
