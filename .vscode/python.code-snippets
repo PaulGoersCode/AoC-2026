@@ -26,23 +26,23 @@
 	// 	"description": "Insert test block"
 	// }
 	
-		"Advent of Code Setup": {
-      "scope": "python",
-      "prefix": "aoc",
-      "body": [
-        "def program(test = False, debug = False, problem_1 = True):",
-        "\tif test:",
-        "\t\tfile = \"test.txt\"",
-        "\telse:",
-        "\t\tfile = \"input.txt\"\n",
-        "\twith open(file) as active_file:",
-        "\t\tfile_contents = active_file.read()",
-        "\tactive_file.close()",
-        "\t$0\n",
-        "if __name__ == \"__main__\":",
-        "\tprogram(test=True, debug=True)"
-      ],
-      "description": "Adds code I use in every main.py file",
-      "isFileTemplate": true
+    "Advent of Code Setup": {
+        "scope": "python",
+        "prefix": "aoc",
+        "body": [
+            "def program(test = False, debug = False, problem_1 = True):",
+            "\tif test:",
+            "\t\tfile = \"test.txt\"",
+            "\telse:",
+            "\t\tfile = \"input.txt\"\n\t",
+            "\twith open(file) as active_file:",
+            "\t\tfile_contents = active_file.read()",
+            "\tactive_file.close()",
+            "\t$0\n",
+            "if __name__ == \"__main__\":",
+            "\tprogram(test=True, debug=True)"
+        ],
+        "description": "Adds code I use in every main.py file",
+        "isFileTemplate": true
     }
 }
