@@ -62,39 +62,38 @@ def calculate_button_result(pressed_button: str, input_number = 0) -> int:
         return result
 
 def generate_button_combos(possible_buttons: list[str], max_button_amount: int, starting_number = 0) -> dict[int, str]:
-    button_combos = []
-    new_button_combos = []
-    last_button_combos= []
-    last_result = 0
-    latest_results = []
     valid_combos: dict[int, str] = {}
-
-    for button_amount in range(max_button_amount+1):
-        result = starting_number
-        if button_amount == 0:
-            button_combos.append('')
-            last_button_combos.append('')
-            valid_combos[starting_number] = ''
-            continue
-
-        for button_combo in last_button_combos:
-            result = calculate_buttons(button_combo, starting_number)
-            latest_results.append(result)
-
-            if result == 0:
-                selected_buttons = [item for item in possible_buttons if re.match(r'\[\d\]|\[0->\d\]', item) != None]
-                new_button_combos += [button_combo+item for item in selected_buttons if calculate_buttons(button_combo+item) != starting_number or calculate_buttons(button_combo+item) not in valid_combos]
-            else:
-                selected_buttons = [item for item in possible_buttons if re.match(fr'\[[^{result}]->\d]', item) == None]
-                new_button_combos += [button_combo+item for item in selected_buttons if calculate_buttons(button_combo+item) != starting_number or calculate_buttons(button_combo+item) not in valid_combos]
-            
-            for new_combo in new_button_combos:
-                valid_combos[calculate_buttons(new_combo)] = new_combo
-        
-        button_combos += new_button_combos
-        last_button_combos.clear()
-        last_button_combos += new_button_combos
-        new_button_combos.clear()    
+    
+    combos_to_investigate = ['']
+    valid_combos[starting_number] = ''
+    
+    while len(combos_to_investigate) != 0:
+        button_combo = combos_to_investigate.pop(0)
+        result = calculate_buttons(button_combo)
+        if result == 0:
+            selected_buttons = [button for button in possible_buttons if re.match(r'\[\d\]|\[0->\d\]', button) != None]
+            for button in selected_buttons:
+                result = calculate_buttons(button_combo+button)
+                if result not in valid_combos:
+                    if max_button_amount == -1 or len(separate_buttons(button_combo+button)) <= max_button_amount:
+                        valid_combos[result] = button_combo+button
+                        combos_to_investigate.append(button_combo+button)
+                    else:
+                        continue
+                else:
+                    continue
+        else:
+            selected_buttons = [button for button in possible_buttons if re.match(fr'\[[^{result}]->\d]', button) == None]
+            for button in selected_buttons:
+                result = calculate_buttons(button_combo+button)
+                if result not in valid_combos:
+                    if max_button_amount == -1 or len(separate_buttons(button_combo+button)) <= max_button_amount:
+                        valid_combos[result] = button_combo+button
+                        combos_to_investigate.append(button_combo+button)
+                    else:
+                        continue
+                else:
+                    continue
     
     return valid_combos
 
@@ -106,7 +105,7 @@ def calculate_buttons(buttons_pressed: str, starting_number = 0) -> int:
     
     return result
 
-def program(test = False, debug = False, problem_1 = True):
+def program(test = False, test2 = False, debug = False, problem_1 = True):
     if debug:
         print(f"173: {to_octal(123)}")
         print(f"2, 2.5: {floored_division(5, 2)}, {5/2}")
@@ -117,6 +116,8 @@ def program(test = False, debug = False, problem_1 = True):
     
     if test:
         file = "test.txt"
+    elif test2:
+        file = "test2.txt"
     else:
         file = "input.txt"
     
@@ -124,13 +125,13 @@ def program(test = False, debug = False, problem_1 = True):
         file_contents = active_file.read()
     active_file.close()
     
-    if test:
+    if test and not test2:
         test_buttons = file_contents.split("\n")
         #if debug:
         #    for buttons in test_buttons:
         #        print(f"{buttons}: {calculate_button_result(separate_buttons(buttons, 3))}")
     
-    if not test:
+    if test2 and not test:
         possible_buttons = file_contents.split()
         if debug:
             print(possible_buttons)
@@ -138,7 +139,31 @@ def program(test = False, debug = False, problem_1 = True):
         if problem_1:
             button_limit = 3
         else:
-            button_limit = 6
+            button_limit = -1
+        
+        generated_combos = generate_button_combos(possible_buttons, button_limit)
+        #if debug:
+        #    print(generated_combos)
+        
+        generated_combos = {k: v for k, v in sorted(generated_combos.items())}
+        if debug:
+            print(generated_combos)
+        
+        summed_button_numbers = 0
+        for key in generated_combos:
+            summed_button_numbers += key
+
+        print(summed_button_numbers)
+    
+    if not test and not test2:
+        possible_buttons = file_contents.split()
+        if debug:
+            print(possible_buttons)
+        
+        if problem_1:
+            button_limit = 3
+        else:
+            button_limit = -1
         
         generated_combos = generate_button_combos(possible_buttons, button_limit)
         #if debug:
@@ -155,4 +180,4 @@ def program(test = False, debug = False, problem_1 = True):
         print(summed_button_numbers)
 
 if __name__ == "__main__":
-    program(debug=True, problem_1=False)
+    program(problem_1=False)
