@@ -68,19 +68,27 @@ def calculate_button_result(pressed_button: str, input_number = 0) -> int:
 
 def generate_button_combos(possible_buttons: list[str], max_button_amount: int, starting_number = 0) -> list[str]:
     button_combos = []
+    new_button_combos = []
+    last_button_combos= []
+
     for button_amount in range(max_button_amount+1):
         result = starting_number
         if button_amount == 0:
             button_combos.append('')
+            last_button_combos.append('')
             continue
-        
-        for _ in range(button_amount):
+
+        for button in last_button_combos:
+            result = calculate_button_result(button, result)
             if result == 0:
                 selected_buttons = [item for item in possible_buttons if re.match(r'\[\d\]|\[0->\d\]|\[[^\d]{1,}\]', item) != None]
-                
+                new_button_combos.append(button for button in selected_buttons)
             else:
                 selected_buttons = [item for item in possible_buttons if re.match(fr'\[{result}->\d\]', item) == None]
-    
+                new_button_combos.append(button for button in selected_buttons)
+        button_combos.append([item for item in new_button_combos])
+        last_button_combos = new_button_combos
+        new_button_combos.clear()    
     
     return button_combos
 
@@ -119,7 +127,7 @@ def program(test = False, debug = False, problem_1 = True):
         possible_buttons = file_contents.split()
         if debug:
             print(possible_buttons)
-            generate_button_combos(possible_buttons, 3)
+            print(generate_button_combos(possible_buttons, 3))
 
 if __name__ == "__main__":
     program(debug=True)
