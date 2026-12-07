@@ -61,8 +61,6 @@ def calculate_button_result(pressed_button: str, input_number = 0) -> int:
     else:
         return result
 
-
-#TODO: Rewrite loop to instead make a list of button_combos to investigate. investigating a button_combo involves adding every available button to the end of the combo and seeing if it reaches a new number. If the new combo reaches a new number, add it to the list; if not, discard it.
 def generate_button_combos(possible_buttons: list[str], max_button_amount: int, starting_number = 0) -> dict[int, str]:
     valid_combos: dict[int, str] = {}
     
