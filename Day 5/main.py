@@ -125,13 +125,13 @@ def program(test = False, test2 = False, debug = False, problem_1 = True):
         file_contents = active_file.read()
     active_file.close()
     
-    if test:
+    if test and not test2:
         test_buttons = file_contents.split("\n")
         #if debug:
         #    for buttons in test_buttons:
         #        print(f"{buttons}: {calculate_button_result(separate_buttons(buttons, 3))}")
     
-    if test2:
+    if test2 and not test:
         possible_buttons = file_contents.split()
         if debug:
             print(possible_buttons)
