@@ -70,33 +70,6 @@ def generate_button_combos(possible_buttons: list[str], max_button_amount: int, 
     last_result = 0
     latest_results = []
     valid_combos: dict[int, str] = {}
-
-    for button_amount in range(max_button_amount+1):
-        result = starting_number
-        if button_amount == 0:
-            button_combos.append('')
-            last_button_combos.append('')
-            valid_combos[starting_number] = ''
-            continue
-
-        for button_combo in last_button_combos:
-            result = calculate_buttons(button_combo, starting_number)
-            latest_results.append(result)
-
-            if result == 0:
-                selected_buttons = [item for item in possible_buttons if re.match(r'\[\d\]|\[0->\d\]', item) != None]
-                new_button_combos += [button_combo+item for item in selected_buttons if calculate_buttons(button_combo+item) != starting_number or calculate_buttons(button_combo+item) not in valid_combos]
-            else:
-                selected_buttons = [item for item in possible_buttons if re.match(fr'\[[^{result}]->\d]', item) == None]
-                new_button_combos += [button_combo+item for item in selected_buttons if calculate_buttons(button_combo+item) != starting_number or calculate_buttons(button_combo+item) not in valid_combos]
-            
-            for new_combo in new_button_combos:
-                valid_combos[calculate_buttons(new_combo)] = new_combo
-        
-        button_combos += new_button_combos
-        last_button_combos.clear()
-        last_button_combos += new_button_combos
-        new_button_combos.clear()    
     
     return valid_combos
 
