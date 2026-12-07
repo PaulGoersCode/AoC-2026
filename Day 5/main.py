@@ -33,16 +33,8 @@ def backspace(number: int) -> int:
     output = int(stringified_number[:-1])
     return output
 
-def separate_buttons(buttons_str: str, max_button_amount: int) -> list[str]:
-    buttons = []
-    button_end = 0
-    while len(buttons) < max_button_amount:
-        button_start = buttons_str.find("[", button_end)
-        if button_start == -1:
-            break
-        button_end = buttons_str.find("]", button_start)
-        buttons.append(buttons_str[button_start:button_end+1])
-    
+def separate_buttons(buttons_str: str) -> list[str]:
+    buttons = re.findall(r'\[[^\[\]]+\]', buttons_str)
     return buttons
 
 def calculate_button_result(pressed_button: str, input_number = 0) -> int:
@@ -64,38 +56,53 @@ def calculate_button_result(pressed_button: str, input_number = 0) -> int:
         case '[bksp]':
             result = backspace(result)
     
-    return result
+    if result > 9999:
+        return input_number
+    else:
+        return result
 
-def generate_button_combos(possible_buttons: list[str], max_button_amount: int, starting_number = 0) -> list[str]:
+def generate_button_combos(possible_buttons: list[str], max_button_amount: int, starting_number = 0) -> dict[int, str]:
     button_combos = []
     new_button_combos = []
     last_button_combos= []
+    last_result = 0
+    latest_results = []
+    valid_combos: dict[int, str] = {}
 
     for button_amount in range(max_button_amount+1):
         result = starting_number
         if button_amount == 0:
             button_combos.append('')
             last_button_combos.append('')
+            valid_combos[starting_number] = ''
             continue
 
-        for button in last_button_combos:
-            result = calculate_button_result(button, result)
+        for button_combo in last_button_combos:
+            result = calculate_buttons(button_combo, starting_number)
+            latest_results.append(result)
+
             if result == 0:
-                selected_buttons = [item for item in possible_buttons if re.match(r'\[\d\]|\[0->\d\]|\[[^\d]{1,}\]', item) != None]
-                new_button_combos.append(button for button in selected_buttons)
+                selected_buttons = [item for item in possible_buttons if re.match(r'\[\d\]|\[0->\d\]', item) != None]
+                new_button_combos += [button_combo+item for item in selected_buttons if calculate_buttons(button_combo+item) != starting_number or calculate_buttons(button_combo+item) not in valid_combos]
             else:
-                selected_buttons = [item for item in possible_buttons if re.match(fr'\[{result}->\d\]', item) == None]
-                new_button_combos.append(button for button in selected_buttons)
-        button_combos.append([item for item in new_button_combos])
-        last_button_combos = new_button_combos
+                selected_buttons = [item for item in possible_buttons if re.match(fr'\[[^{result}]->\d]', item) == None]
+                new_button_combos += [button_combo+item for item in selected_buttons if calculate_buttons(button_combo+item) != starting_number or calculate_buttons(button_combo+item) not in valid_combos]
+            
+            for new_combo in new_button_combos:
+                valid_combos[calculate_buttons(new_combo)] = new_combo
+        
+        button_combos += new_button_combos
+        last_button_combos.clear()
+        last_button_combos += new_button_combos
         new_button_combos.clear()    
     
-    return button_combos
+    return valid_combos
 
-def calculate_multiple_buttons(buttons_pressed: list[str], starting_number = 0) -> int:
+def calculate_buttons(buttons_pressed: str, starting_number = 0) -> int:
     result = starting_number
-    for button in buttons_pressed:
-        result += calculate_button_result(button, result)
+    buttons_pressed_list = separate_buttons(buttons_pressed)
+    for button in buttons_pressed_list:
+        result = calculate_button_result(button, result)
     
     return result
 
@@ -127,7 +134,25 @@ def program(test = False, debug = False, problem_1 = True):
         possible_buttons = file_contents.split()
         if debug:
             print(possible_buttons)
-            print(generate_button_combos(possible_buttons, 3))
+        
+        if problem_1:
+            button_limit = 3
+        else:
+            button_limit = 6
+        
+        generated_combos = generate_button_combos(possible_buttons, button_limit)
+        #if debug:
+        #    print(generated_combos)
+        
+        generated_combos = {k: v for k, v in sorted(generated_combos.items())}
+        if debug:
+            print(generated_combos)
+        
+        summed_button_numbers = 0
+        for key in generated_combos:
+            summed_button_numbers += key
+
+        print(summed_button_numbers)
 
 if __name__ == "__main__":
-    program(debug=True)
+    program(debug=True, problem_1=False)
